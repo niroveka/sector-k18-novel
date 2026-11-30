@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Сектор К-18: Свет старой башни</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="game-container">
+    <canvas id="snow-canvas"></canvas>
+    <div id="flash-overlay" class="flash-overlay"></div>
+
+    <!-- ЭКРАН 0: АТМОСФЕРНАЯ ПРЕДЫСТОРИЯ -->
+    <div id="screen-intro" class="overlay-screen active">
+      <div class="glass-card intro-card">
+        <div class="tag-pill">ОМСК • УЛИЦА ГУСАРОВА • НОЯБРЬ 2026</div>
+        <h1>СЕКТОР К-18: СВЕТ СТАРОЙ БАШНИ</h1>
+        <p class="intro-story">
+          В самом центре зимнего Омска за высоким строительным забором скрыт квартал бывшего приборостроительного завода имени Козицкого — объект <strong>«Сектор К-18»</strong>. 
+          Мало кто помнит, что в 1939 году эти кирпичные стены возводили как новый корпус педагогического института с круглой башенкой-обсерваторией на крыше. 
+          Война 1941 года изменила всё: в недостроенные цеха эвакуировали ленинградский завод, а мечту о звёздах замуровали на десятилетия.<br><br>
+          Ноябрьским вечером 2026 года, накануне сноса и реконструкции квартала, пустая круглая башенка на крыше неожиданно подала сигнал...
+        </p>
+        <button id="btn-to-setup" class="btn-primary">Выбрать героя истории</button>
+      </div>
+    </div>
+
+    <!-- ЭКРАН 1: ГАЛЕРЕЯ ВЫБОРА ПЕРСОНАЖА -->
+    <div id="screen-setup" class="overlay-screen">
+      <div class="glass-card setup-card">
+        <div class="tag-pill">ШАГ 1 • ВЫБОР ПЕРСОНАЖА</div>
+        <h2>От чьего лица вы пойдёте в квартал?</h2>
+        <p class="subtitle">Переключайте героев стрелками и при желании измените имя</p>
+        
+        <div class="hero-carousel">
+          <button id="btn-prev-hero" class="carousel-arrow" title="Предыдущий персонаж">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+
+          <div class="carousel-content">
+            <div class="carousel-avatar-wrap">
+              <img id="carousel-hero-img" src="" alt="Персонаж">
+            </div>
+            <div class="carousel-info">
+              <div class="role-meta" id="carousel-role-badge">СТУДЕНТКА ОмГПУ</div>
+              <div class="carousel-dots">
+                <span class="dot active" id="dot-girl"></span>
+                <span class="dot" id="dot-boy"></span>
+              </div>
+              <p id="carousel-role-desc">Живёт в новостройке напротив квартала. Зафиксировала аномальный импульс в планетарии вуза.</p>
+              
+              <div class="editable-name-wrap">
+                <label for="hero-name-input">Имя героя (нажмите, чтобы изменить):</label>
+                <div class="input-with-icon">
+                  <input type="text" id="hero-name-input" value="Алиса" maxlength="20">
+                  <svg class="edit-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-next-hero" class="carousel-arrow" title="Следующий персонаж">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+
+        <div class="setup-footer">
+          <label class="switch-label">
+            <input type="checkbox" id="toggle-hints">
+            <span class="slider"></span>
+            <span>Показывать подсказки в вариантах выбора</span>
+          </label>
+          <button id="btn-to-disclaimer" class="btn-primary">Продолжить</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ЭКРАН 2: ДИСКЛЕЙМЕР ПЕРЕД СТАРТОМ -->
+    <div id="screen-disclaimer" class="overlay-screen">
+      <div class="glass-card">
+        <div class="tag-pill">ПРИМЕЧАНИЕ АВТОРА</div>
+        <h3>Художественный вымысел</h3>
+        <p id="disclaimer-text"></p>
+        <button id="btn-start-game" class="btn-primary">Начать Главу 1</button>
+      </div>
+    </div>
+    <!-- ИГРОВОЙ ЭКРАН -->
+    <div id="screen-game" class="game-screen">
+      <div id="bg-layer" class="bg-layer"></div>
+      <div id="bg-overlay-layer" class="bg-layer fade-layer"></div>
+      <div id="rotunda-glow" class="rotunda-glow hidden"></div>
+
+      <!-- Полноэкранная кат-сцена (CG) -->
+      <div id="cg-layer" class="cg-layer hidden">
+        <div class="cg-caption-bar">
+          <p id="cg-caption-text"></p>
+          <button id="btn-cg-continue" class="btn-primary">Продолжить</button>
+        </div>
+      </div>
+
+      <!-- Верхняя панель HUD -->
+      <header class="hud-bar">
+        <div class="hud-left-col">
+          <div class="hud-stats">
+            <span class="stat-badge accent" title="Кванты Аномалии">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <b id="stat-energy">30</b>
+            </span>
+            <span class="stat-badge" title="Логика">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/></svg>
+              <span class="stat-label-text">Логика:</span> <b id="stat-logic">0</b>
+            </span>
+            <span class="stat-badge" title="Интуиция">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span class="stat-label-text">Интуиция:</span> <b id="stat-intuition">0</b>
+            </span>
+            <span class="stat-badge" title="Связь и доверие">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+              <span class="stat-label-text">Связь:</span> <b id="stat-romance">0</b>
+            </span>
+          </div>
+          <div id="stat-toast-pill" class="stat-toast-pill hidden"></div>
+        </div>
+
+        <div class="hud-chapter" id="hud-chapter">Глава 1</div>
+
+        <div class="hud-actions">
+          <button id="btn-audio-toggle" class="icon-btn" title="Звук">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </button>
+          <button id="btn-log" class="icon-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <span class="btn-text">Дневник</span>
+          </button>
+          <button id="btn-rewind" class="icon-btn rewind-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span class="btn-text">Отменить выбор</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Крупное модальное окно осмотра улики -->
+      <div id="item-modal" class="modal-backdrop hidden">
+        <div class="glass-card item-inspect-card">
+          <div class="tag-pill">НАЙДЕННЫЙ ОБЪЕКТ</div>
+          <img id="item-img" src="" alt="Улика">
+          <button id="btn-close-item" class="btn-primary">Убрать в дневник и продолжить</button>
+        </div>
+      </div>
+
+      <!-- Персонажи и силуэт охранника -->
+      <div id="char-left-box" class="character-box left out-left">
+        <div id="char-left-sprite" class="character-sprite mirrored"></div>
+      </div>
+      <div id="char-right-box" class="character-box right out-right">
+        <div id="char-right-sprite" class="character-sprite"></div>
+      </div>
+
+      <!-- Полоска QTE таймера -->
+      <div id="qte-bar-wrap" class="qte-bar-wrap hidden">
+        <div class="qte-label">ВРЕМЯ НА РЕАКЦИЮ: <span id="qte-sec">7</span> СЕК</div>
+        <div class="qte-track"><div id="qte-fill" class="qte-fill"></div></div>
+      </div>
+
+      <!-- Диалоговое окно и выборы -->
+      <div id="dialogue-wrapper" class="dialogue-wrapper align-left">
+        <div id="ending-banner" class="ending-banner hidden"></div>
+        <div id="dialogue-box" class="dialogue-box">
+          <div class="dialogue-header">
+            <span class="speaker-name" id="speaker-name">Алиса</span>
+            <span class="click-hint" id="click-hint">Нажмите, чтобы продолжить ▸</span>
+          </div>
+          <p class="dialogue-text" id="dialogue-text"></p>
+        </div>
+        <div id="choices-box" class="choices-box"></div>
+      </div>
+    </div>
+
+    <!-- МОДАЛКА: ДНЕВНИК -->
+    <div id="modal-log" class="modal-backdrop hidden">
+      <div class="glass-card">
+        <h3>Дневник событий</h3>
+        <ul id="log-list" class="log-list"></ul>
+        <button class="btn-primary close-modal">Закрыть</button>
+      </div>
+    </div>
+
+    <!-- МОДАЛКА: ОТМЕНА ВЫБОРА -->
+    <div id="modal-rewind" class="modal-backdrop hidden">
+      <div class="glass-card">
+        <h3>Архив Сектора К-18</h3>
+        <p class="rewind-hint">Ответьте верно на вопрос по истории Омска и вводным данным квартала, чтобы отменить последний выбор. Ошибка стоит 5 единиц энергии.</p>
+        <p id="rewind-question" class="rewind-q"></p>
+        <div id="rewind-options" class="rewind-options"></div>
+        <button class="btn-secondary close-modal">Закрыть</button>
+      </div>
+    </div>
+
+    <div id="modal-toast" class="modal-backdrop hidden">
+      <div class="glass-card toast-card">
+        <div class="tag-pill" id="toast-tag">СТАТУС</div>
+        <h3 id="toast-title"></h3>
+        <p id="toast-text"></p>
+        <button id="btn-toast-ok" class="btn-primary">Продолжить</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="story_data.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
