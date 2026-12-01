@@ -161,10 +161,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function formatText(str) {
     if (!str) return "";
+    const isGirl = state.role === "girl";
     return str
       .replaceAll("{HERO}", state.heroName)
       .replaceAll("{PARTNER}", state.partnerName)
-      .replaceAll("{PARTNER_ACC}", state.partnerAcc);
+      .replaceAll("{PARTNER_ACC}", state.partnerAcc)
+      .replaceAll("{HERO_A}", isGirl ? "а" : "")
+      .replaceAll("{HERO_ONE}", isGirl ? "одна" : "один");
   }
 
   const canvas = document.getElementById("snow-canvas");
@@ -358,18 +361,22 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     const cgLayer = document.getElementById("cg-layer");
+    const wrapper = document.getElementById("dialogue-wrapper");
     cgLayer.classList.add("hidden");
+
     if (scene.cg) {
-      const delayCg = scene.bgSwitchTo ? 2400 : 0;
+      // На время вспышки фона и открытия кат-сцены скрываем диалоги и портреты, чтобы не было наложения
+      wrapper.classList.add("hidden");
+      document.getElementById("char-left-box").classList.add("out-left");
+      document.getElementById("char-right-box").classList.add("out-right");
+
+      const delayCg = scene.bgSwitchTo ? 2200 : 0;
       setTimeout(() => {
         resolveImage(scene.cg, (cgUrl) => {
           if (cgUrl) {
             cgLayer.style.backgroundImage = `url('${cgUrl}')`;
             document.getElementById("cg-caption-text").textContent = formatText(scene.cgCaption || scene.logEntry || "");
             cgLayer.classList.remove("hidden");
-            document.getElementById("dialogue-wrapper").classList.add("hidden");
-            document.getElementById("char-left-box").classList.add("out-left");
-            document.getElementById("char-right-box").classList.add("out-right");
           } else {
             renderCurrentLine();
           }
@@ -378,7 +385,8 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       renderCurrentLine();
     }
-  }
+}
+
   function renderCurrentLine() {
     const scene = DATA.scenes[state.currentSceneId];
     const lines = scene.lines || [];
@@ -495,14 +503,33 @@ document.addEventListener("DOMContentLoaded", () => {
       const btn = document.createElement("button");
       btn.className = "choice-btn" + (ch.cost ? " premium" : "");
       let label = formatText(ch.text);
-      if (state.showHints && ch.hint) label += " " + ch.hint;
+
+      // На платных кнопках всегда явно показываем стоимость в молниях
+      if (ch.cost) {
+        label += ` (-${ch.cost} ⚡)`;
+      }
+
+      // Если включён переключатель подсказок — добавляем эффекты и условия
+      if (state.showHints) {
+        const h = [];
+        if (ch.effect) {
+          if (ch.effect.energy && ch.effect.energy > 0) h.push(`+${ch.effect.energy} ⚡`);
+          if (ch.effect.logic) h.push(`${ch.effect.logic > 0 ? "+" : ""}${ch.effect.logic} Логика`);
+          if (ch.effect.intuition) h.push(`${ch.effect.intuition > 0 ? "+" : ""}${ch.effect.intuition} Интуиция`);
+          if (ch.effect.romance) h.push(`${ch.effect.romance > 0 ? "+" : ""}${ch.effect.romance} Связь`);
+        }
+        if (ch.condition === "stabilizer") h.push("нужен самописец");
+        if (ch.condition === "high_intuition") h.push("Интуиция ≥ 3");
+        if (ch.condition === "romance") h.push("Связь ≥ 2");
+        if (h.length > 0) label += ` [${h.join(", ")}]`;
+      }
       btn.textContent = label;
 
-      let lockedReason = "";
-      if (ch.cost && state.energy < ch.cost) lockedReason = ` (недостаточно энергии: нужно ${ch.cost})`;
-      if (ch.condition === "stabilizer" && !state.hasStabilizer) lockedReason = " (нужен настроенный самописец)";
-      if (ch.condition === "high_intuition" && state.intuition < 3) lockedReason = " (нужна Интуиция ≥ 3)";
-      if (ch.condition === "romance" && state.romance < 2) lockedReason = " (нужна Связь ≥ 2)";
+    let lockedReason = "";
+    if (ch.cost && state.energy < ch.cost) lockedReason = ` (недостаточно энергии: нужно ${ch.cost})`;
+    if (ch.condition === "stabilizer" && !state.hasStabilizer) lockedReason = " (нужен настроенный самописец)";
+    if (ch.condition === "high_intuition" && state.intuition < 3) lockedReason = " (нужна Интуиция ≥ 3)";
+    if (ch.condition === "romance" && state.romance < 2) lockedReason = " (нужна Связь ≥ 2)";
 
       if (lockedReason) {
         btn.disabled = true;

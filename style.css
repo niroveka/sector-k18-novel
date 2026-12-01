@@ -163,15 +163,17 @@ body {
 .rewind-btn { border-color: rgba(224, 169, 109, 0.45); color: #e0a96d; }
 
 /* КРУПНЫЕ ПЕРСОНАЖИ ПОЧТИ НА ВЕСЬ ЭКРАН И ПЛАВНЫЙ ВЫЕЗД */
+/* КРУПНЫЕ ПЕРСОНАЖИ В ПРОЦЕНТАХ ОТ ЭКРАНА (НЕ УМЕНЬШАЮТСЯ В ПОЛНОЭКРАННОМ РЕЖИМЕ) */
 .character-box {
-  position: absolute; bottom: -4%; height: 95%; width: 520px; z-index: 8; pointer-events: none;
+  position: absolute; bottom: -3%; height: 95%; width: 38%; z-index: 8; pointer-events: none;
   display: flex; align-items: flex-end; justify-content: center;
   transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
 }
-.character-box.left { left: -2%; transform: translateX(0); opacity: 1; }
-.character-box.right { right: -2%; transform: translateX(0); opacity: 1; }
+.character-box.left { left: -1%; transform: translateX(0); opacity: 1; }
+.character-box.right { right: -1%; transform: translateX(0); opacity: 1; }
 .character-box.out-left { transform: translateX(-115%); opacity: 0; }
 .character-box.out-right { transform: translateX(115%); opacity: 0; }
+.character-box.guard-scale { height: 86%; width: 34%; }
 
 .character-sprite {
   width: 100%; height: 100%; background-size: contain; background-position: bottom center; background-repeat: no-repeat;
@@ -272,7 +274,7 @@ body {
 /* КРОССПЛАТФОРМЕННОСТЬ И АДАПТИВНОСТЬ ПОД ПЛАНШЕТЫ И ТЕЛЕФОНЫ */
 @media (max-width: 900px) {
   #game-container { max-width: 100vw; max-height: 100vh; }
-  .character-box { width: 340px; height: 82%; }
+  .character-box { width: 46%; height: 82%; }
   .dialogue-wrapper { width: 88%; max-width: none; left: 6% !important; right: auto !important; transform: none !important; }
   .stat-label-text, .btn-text { display: none; }
   .carousel-content { flex-direction: column; text-align: center; }
